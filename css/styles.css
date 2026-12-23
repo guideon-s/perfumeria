@@ -276,6 +276,7 @@ body.vista-pc .grid-productos {
   display: flex;
   flex-direction: column;
   gap: 7px;
+  margin-top: auto;
 }
 
 .btn {
@@ -457,4 +458,123 @@ body.vista-pc .grid-productos {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* ===== ACOMODO DE BOTONES EN MÓVIL ===== */
+@media (max-width: 768px) {
+  body:not(.vista-pc) {
+    background-attachment: scroll;
+  }
+
+  body:not(.vista-pc) .topbar-inner {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  body:not(.vista-pc) .brand-box {
+    width: 100%;
+    gap: 10px;
+  }
+
+  body:not(.vista-pc) .brand-badge {
+    width: 38px;
+    height: 38px;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+  }
+
+  body:not(.vista-pc) .brand-box h1 {
+    font-size: 0.98rem;
+  }
+
+  body:not(.vista-pc) .brand-box p {
+    font-size: 0.74rem;
+    line-height: 1.25;
+  }
+
+  body:not(.vista-pc) .contact-links {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  body:not(.vista-pc) .contact-links a {
+    width: 100%;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+
+  body:not(.vista-pc) .container {
+    padding: 14px 12px 44px;
+  }
+
+  body:not(.vista-pc) .filtros-panel {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  body:not(.vista-pc) .filtros-grupo {
+    width: 100%;
+    gap: 6px;
+  }
+
+  body:not(.vista-pc) .filtro-btn {
+    flex: 1 1 auto;
+    min-width: calc(33.333% - 6px);
+    text-align: center;
+    padding: 7px 8px;
+    font-size: 0.74rem;
+  }
+
+  body:not(.vista-pc) .grid-productos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  body:not(.vista-pc) .producto-body {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  body:not(.vista-pc) .producto-nombre {
+    font-size: 0.84rem;
+    line-height: 1.22;
+  }
+
+  body:not(.vista-pc) .producto-meta {
+    font-size: 0.69rem;
+    line-height: 1.25;
+  }
+
+  body:not(.vista-pc) .producto-precio {
+    font-size: 0.85rem;
+  }
+
+  body:not(.vista-pc) .producto-acciones {
+    gap: 6px;
+  }
+
+  body:not(.vista-pc) .producto-acciones .btn {
+    width: 100%;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 8px;
+    font-size: 0.74rem;
+    line-height: 1.15;
+  }
+}
+
+@media (max-width: 400px) {
+  body:not(.vista-pc) .filtro-btn {
+    min-width: calc(50% - 6px);
+  }
+
+  body:not(.vista-pc) .producto-acciones .btn {
+    font-size: 0.7rem;
+    padding: 6px 6px;
+  }
 }

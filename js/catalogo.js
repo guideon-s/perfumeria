@@ -1,235 +1,252 @@
 import {
   collection,
-  doc,
-  getDocs,
-  onSnapshot,
-  setDoc,
   addDoc,
+  onSnapshot,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { db, CONTACTO_CONFIG, PERFUMES_INICIALES } from "./firebase-config.js";
+import { db } from "./firebase-config.js";
 
-const perfumesCol = collection(db, "perfumes");
-const pedidosCol = collection(db, "pedidos_perfumes");
+const WHATSAPP_NUM = "526634579244";
+const GMAIL_ADMIN = "ederm7817@gmail.com";
+
+const gridEl = document.getElementById("catalogo-grid");
+const filtrosCatEl = document.getElementById("filtros-categoria");
+const filtroDispBtn = document.getElementById("filtro-disponibles");
+
+const modalInfo = document.getElementById("modal-info");
+const cerrarInfoBtn = document.getElementById("cerrar-info");
+const infoImg = document.getElementById("info-img");
+const infoTitulo = document.getElementById("info-titulo");
+const infoPrecio = document.getElementById("info-precio");
+const infoAroma = document.getElementById("info-aroma");
+const infoTemporada = document.getElementById("info-temporada");
+const infoOcasion = document.getElementById("info-ocasion");
+const infoEstilo = document.getElementById("info-estilo");
+const infoEstado = document.getElementById("info-estado");
+const infoComprarBtn = document.getElementById("info-comprar-btn");
+
+const modalCompra = document.getElementById("modal-compra");
+const cerrarCompraBtn = document.getElementById("cerrar-compra");
+const compraTitulo = document.getElementById("compra-titulo");
+const compraSub = document.getElementById("compra-sub");
+const formCompra = document.getElementById("form-compra");
+const clienteNombreInput = document.getElementById("cliente-nombre");
+const clienteTelefonoInput = document.getElementById("cliente-telefono");
+const compraConfirmacion = document.getElementById("compra-confirmacion");
+const btnWaPedido = document.getElementById("btn-wa-pedido");
+const btnMailPedido = document.getElementById("btn-mail-pedido");
 
 let perfumes = [];
 let categoriaActiva = "todos";
 let soloDisponibles = false;
 let perfumeSeleccionado = null;
 
-function formatearPrecio(precio) {
-  const num = Number(precio) || 0;
-  return num > 0 ? `$${num} MXN` : "Consultar precio";
+function formatoPrecio(precio) {
+  const num = Number(precio || 0);
+  return num > 0 ? `$${num.toLocaleString("es-MX")} MXN` : "Consultar precio";
 }
 
-const linkWaGeneral = document.getElementById("link-wa-general");
-const linkMailGeneral = document.getElementById("link-mail-general");
-if (linkWaGeneral) {
-  const txt = encodeURIComponent(
-    `Hola, ¿aún tienen perfumes disponibles y cuáles son sus horarios de entrega (${CONTACTO_CONFIG.horariosEntrega})?`
-  );
-  linkWaGeneral.href = `https://wa.me/${CONTACTO_CONFIG.whatsappNumero}?text=${txt}`;
-}
-if (linkMailGeneral) {
-  const asunto = encodeURIComponent("Consulta de perfumes");
-  const cuerpo = encodeURIComponent(
-    `Hola, quisiera consultar disponibilidad y horarios de entrega (${CONTACTO_CONFIG.horariosEntrega}).`
-  );
-  linkMailGeneral.href = `mailto:${CONTACTO_CONFIG.correoTienda}?subject=${asunto}&body=${cuerpo}`;
-}
+function construirLinksPedido({ nombre, telefono, perfume }) {
+  const mensaje =
+    `Hola, soy "${nombre}" (tel: ${telefono}). ` +
+    `¿Aún sigue disponible el perfume "${perfume}"? ` +
+    `¿Cuáles son los días, hora que puedes entregar y en dónde podrías?`;
 
-async function sembrarSiVacio() {
-  const snap = await getDocs(perfumesCol);
-  if (snap.empty) {
-    for (const p of PERFUMES_INICIALES) {
-      const { id, ...data } = p;
-      await setDoc(doc(db, "perfumes", id), data);
-    }
-  }
-}
+  const esPc = document.body.classList.contains("vista-pc");
+  const waUrl = `https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(mensaje)}`;
+  const mailUrl = esPc
+    ? `https://mail.google.com/mail/?view=cm&fs=1` +
+      `&to=${encodeURIComponent(GMAIL_ADMIN)}` +
+      `&su=${encodeURIComponent(`Pedido: ${perfume}`)}` +
+      `&body=${encodeURIComponent(mensaje)}`
+    : `mailto:${encodeURIComponent(GMAIL_ADMIN)}` +
+      `?subject=${encodeURIComponent(`Pedido: ${perfume}`)}` +
+      `&body=${encodeURIComponent(mensaje)}`;
 
-function cumpleFiltros(p) {
-  if (soloDisponibles && !p.disponible) return false;
-  if (categoriaActiva === "todos") return true;
-  const cats = Array.isArray(p.categorias) ? p.categorias : [];
-  return cats.includes(categoriaActiva);
+  return { waUrl, mailUrl, esPc };
 }
 
 function renderCatalogo() {
-  const grid = document.getElementById("grid-perfumes");
-  const filtrados = perfumes.filter(cumpleFiltros);
+  if (!gridEl) return;
+
+  const filtrados = perfumes.filter((p) => {
+    const cats = Array.isArray(p.categorias) ? p.categorias.map((c) => String(c).toLowerCase()) : [];
+    const cumpleCat = categoriaActiva === "todos" || cats.includes(categoriaActiva);
+    const cumpleDisp = !soloDisponibles || Boolean(p.disponible);
+    return cumpleCat && cumpleDisp;
+  });
 
   if (!filtrados.length) {
-    grid.innerHTML = `<p class="producto-meta">No hay perfumes con ese filtro.</p>`;
+    gridEl.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--muted);">No hay perfumes que coincidan con este filtro.</p>`;
     return;
   }
 
-  grid.innerHTML = filtrados.map((p) => {
-    const estadoClase = p.disponible ? "disponible" : "agotado";
-    const estadoTexto = p.disponible ? "Disponible" : "Agotado";
-    const catsTexto = Array.isArray(p.categorias) ? p.categorias.join(" • ") : "";
-
-    return `
-      <article class="producto-card">
-        <div class="producto-img-wrap">
-          <span class="estado-tag ${estadoClase}">${estadoTexto}</span>
-          <img src="${p.img}" alt="${p.nombre}" loading="lazy" />
-        </div>
-        <div class="producto-body">
-          <div>
-            <h3 class="producto-nombre">${p.nombre}</h3>
-            <p class="producto-meta">${catsTexto}</p>
-            <p class="producto-precio">${formatearPrecio(p.precio)}</p>
+  gridEl.innerHTML = filtrados
+    .map((p) => {
+      const disp = Boolean(p.disponible);
+      const catsTexto = Array.isArray(p.categorias) && p.categorias.length ? p.categorias.join(" • ") : "General";
+      return `
+        <article class="producto-card" data-id="${p.id}">
+          <div class="producto-img-wrap">
+            <span class="estado-tag ${disp ? "disponible" : "agotado"}">
+              ${disp ? "Disponible" : "Agotado"}
+            </span>
+            <img src="${p.img || ""}" alt="${p.nombre || "Perfume"}" loading="lazy" />
           </div>
-          <div class="producto-acciones">
-            <button class="btn btn-info" type="button" data-action="info" data-id="${p.id}">
-              Ver información
-            </button>
-            <button
-              class="btn btn-comprar"
-              type="button"
-              data-action="adquirir"
-              data-id="${p.id}"
-              ${p.disponible ? "" : "disabled"}
-            >
-              ${p.disponible ? "Adquirir producto" : "Agotado"}
-            </button>
+          <div class="producto-body">
+            <div>
+              <h2 class="producto-nombre">${p.nombre || "Perfume"}</h2>
+              <p class="producto-meta">${catsTexto}</p>
+              <p class="producto-precio">${formatoPrecio(p.precio)}</p>
+            </div>
+            <div class="producto-acciones">
+              <button type="button" class="btn btn-info btn-ver-info" data-id="${p.id}">Ver información</button>
+              <button type="button" class="btn btn-comprar btn-adquirir" data-id="${p.id}" ${disp ? "" : "disabled"}>
+                ${disp ? "Adquirir producto" : "Agotado"}
+              </button>
+            </div>
           </div>
-        </div>
-      </article>
-    `;
-  }).join("");
+        </article>
+      `;
+    })
+    .join("");
 }
 
-function abrirModal(id) {
-  const el = document.getElementById(id);
-  if (el) {
-    el.classList.add("abierto");
-    el.setAttribute("aria-hidden", "false");
-  }
+function abrirModal(modal) {
+  if (!modal) return;
+  modal.classList.add("abierto");
+  modal.setAttribute("aria-hidden", "false");
 }
 
-function cerrarModal(id) {
-  const el = document.getElementById(id);
-  if (el) {
-    el.classList.remove("abierto");
-    el.setAttribute("aria-hidden", "true");
-  }
+function cerrarModal(modal) {
+  if (!modal) return;
+  modal.classList.remove("abierto");
+  modal.setAttribute("aria-hidden", "true");
 }
 
 function abrirInfo(perfume) {
   perfumeSeleccionado = perfume;
-  document.getElementById("info-img").src = perfume.img;
-  document.getElementById("info-img").alt = perfume.nombre;
-  document.getElementById("info-nombre").textContent = perfume.nombre;
-  document.getElementById("info-precio").textContent = formatearPrecio(perfume.precio);
-  document.getElementById("info-aroma").textContent = perfume.aroma || "—";
-  document.getElementById("info-temporada").textContent = perfume.temporada || "—";
-  document.getElementById("info-ocasion").textContent = perfume.ocasion || "—";
-  document.getElementById("info-estilo").textContent = perfume.estilo || "—";
-
-  const btnInfoComprar = document.getElementById("btn-info-comprar");
-  btnInfoComprar.disabled = !perfume.disponible;
-  btnInfoComprar.textContent = perfume.disponible ? "Adquirir producto" : "Agotado";
-
-  abrirModal("modal-info");
+  infoImg.src = perfume.img || "";
+  infoImg.alt = perfume.nombre || "Perfume";
+  infoTitulo.textContent = perfume.nombre || "Perfume";
+  infoPrecio.textContent = formatoPrecio(perfume.precio);
+  infoAroma.textContent = perfume.aroma || "No especificado";
+  infoTemporada.textContent = perfume.temporada || "Todo el año";
+  infoOcasion.textContent = perfume.ocasion || "Diario / Citas";
+  infoEstilo.textContent = perfume.estilo || "Clásico";
+  infoEstado.textContent = perfume.disponible ? "Disponible" : "Agotado";
+  infoComprarBtn.disabled = !perfume.disponible;
+  abrirModal(modalInfo);
 }
 
 function abrirCompra(perfume) {
-  if (!perfume || !perfume.disponible) return;
   perfumeSeleccionado = perfume;
-  document.getElementById("compra-resumen").textContent =
-    `${perfume.nombre} — ${formatearPrecio(perfume.precio)}`;
-  document.getElementById("form-compra").reset();
-  document.getElementById("form-compra").hidden = false;
-  document.getElementById("post-pedido").hidden = true;
-  abrirModal("modal-compra");
+  compraTitulo.textContent = `Adquirir: ${perfume.nombre || "Perfume"}`;
+  compraSub.textContent = formatoPrecio(perfume.precio);
+  formCompra.reset();
+  formCompra.hidden = false;
+  compraConfirmacion.hidden = true;
+  abrirModal(modalCompra);
 }
 
-document.getElementById("grid-perfumes").addEventListener("click", (e) => {
-  const btn = e.target.closest("button[data-action]");
+filtrosCatEl?.addEventListener("click", (e) => {
+  const btn = e.target.closest(".filtro-btn[data-cat]");
   if (!btn) return;
-  const perfume = perfumes.find((item) => item.id === btn.dataset.id);
-  if (!perfume) return;
-
-  if (btn.dataset.action === "info") abrirInfo(perfume);
-  if (btn.dataset.action === "adquirir") abrirCompra(perfume);
+  categoriaActiva = btn.dataset.cat;
+  filtrosCatEl.querySelectorAll(".filtro-btn").forEach((b) => b.classList.remove("activo"));
+  btn.classList.add("activo");
+  renderCatalogo();
 });
 
-document.getElementById("btn-info-comprar").addEventListener("click", () => {
-  cerrarModal("modal-info");
+filtroDispBtn?.addEventListener("click", () => {
+  soloDisponibles = !soloDisponibles;
+  filtroDispBtn.classList.toggle("activo", soloDisponibles);
+  renderCatalogo();
+});
+
+gridEl?.addEventListener("click", (e) => {
+  const btnInfo = e.target.closest(".btn-ver-info");
+  const btnCompra = e.target.closest(".btn-adquirir");
+  const id = btnInfo?.dataset.id || btnCompra?.dataset.id;
+  if (!id) return;
+
+  const perfume = perfumes.find((item) => item.id === id);
+  if (!perfume) return;
+
+  if (btnInfo) abrirInfo(perfume);
+  if (btnCompra && perfume.disponible) abrirCompra(perfume);
+});
+
+infoComprarBtn?.addEventListener("click", () => {
+  if (!perfumeSeleccionado || !perfumeSeleccionado.disponible) return;
+  cerrarModal(modalInfo);
   abrirCompra(perfumeSeleccionado);
 });
 
-document.querySelectorAll("[data-close]").forEach((btn) => {
-  btn.addEventListener("click", () => cerrarModal(btn.dataset.close));
-});
-document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
-  backdrop.addEventListener("click", (e) => {
-    if (e.target === backdrop) cerrarModal(backdrop.id);
+cerrarInfoBtn?.addEventListener("click", () => cerrarModal(modalInfo));
+cerrarCompraBtn?.addEventListener("click", () => cerrarModal(modalCompra));
+
+[modalInfo, modalCompra].forEach((modal) => {
+  modal?.addEventListener("click", (e) => {
+    if (e.target === modal) cerrarModal(modal);
   });
 });
 
-document.querySelectorAll("#filtros-categoria .filtro-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll("#filtros-categoria .filtro-btn").forEach((b) => b.classList.remove("activo"));
-    btn.classList.add("activo");
-    categoriaActiva = btn.dataset.cat;
-    renderCatalogo();
-  });
-});
-
-const btnSoloDisp = document.getElementById("filtro-disponibles");
-btnSoloDisp.addEventListener("click", () => {
-  soloDisponibles = !soloDisponibles;
-  btnSoloDisp.classList.toggle("activo", soloDisponibles);
-  renderCatalogo();
-});
-
-document.getElementById("form-compra").addEventListener("submit", async (e) => {
+formCompra?.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!perfumeSeleccionado) return;
 
-  const nombre = document.getElementById("cliente-nombre").value.trim();
-  const telefono = document.getElementById("cliente-telefono").value.trim();
+  const nombre = clienteNombreInput.value.trim();
+  const telefono = clienteTelefonoInput.value.trim();
   if (!nombre || !telefono) return;
 
-  const precioTexto = formatearPrecio(perfumeSeleccionado.precio);
-  const confirma = window.confirm(
-    `¿Confirmas que deseas adquirir "${perfumeSeleccionado.nombre}" (${precioTexto})? Te mandaremos directo a WhatsApp.`
-  );
-  if (!confirma) return;
+  const submitBtn = formCompra.querySelector('button[type="submit"]');
+  if (submitBtn) submitBtn.disabled = true;
 
-  await addDoc(pedidosCol, {
-    nombre,
-    telefono,
-    perfume: perfumeSeleccionado.nombre,
-    precio: Number(perfumeSeleccionado.precio) || 0,
-    creadoEn: serverTimestamp()
-  });
+  try {
+    await addDoc(collection(db, "pedidos_perfumes"), {
+      nombre,
+      telefono,
+      perfume: perfumeSeleccionado.nombre || "",
+      perfumeId: perfumeSeleccionado.id || "",
+      precio: Number(perfumeSeleccionado.precio || 0),
+      creadoEn: serverTimestamp()
+    });
 
-  const detallePrecio = Number(perfumeSeleccionado.precio) > 0
-    ? ` ($${perfumeSeleccionado.precio} MXN)`
-    : "";
+    const { waUrl, mailUrl, esPc } = construirLinksPedido({
+      nombre,
+      telefono,
+      perfume: perfumeSeleccionado.nombre || "Perfume"
+    });
 
-  const mensaje =
-    `Hola, soy ${nombre} (tel: ${telefono}). ¿Aún sigue disponible el perfume "${perfumeSeleccionado.nombre}"${detallePrecio}? ¿Cuáles son los horarios y puntos de entrega (${CONTACTO_CONFIG.horariosEntrega})?`;
+    btnWaPedido.href = waUrl;
+    btnMailPedido.href = mailUrl;
+    if (esPc) {
+      btnMailPedido.target = "_blank";
+      btnMailPedido.rel = "noopener";
+    } else {
+      btnMailPedido.removeAttribute("target");
+      btnMailPedido.removeAttribute("rel");
+    }
+    btnMailPedido.textContent = "Enviar por Gmail";
 
-  const waUrl = `https://wa.me/${CONTACTO_CONFIG.whatsappNumero}?text=${encodeURIComponent(mensaje)}`;
-  const asunto = encodeURIComponent(`Pedido: ${perfumeSeleccionado.nombre}`);
-  const mailUrl = `mailto:${CONTACTO_CONFIG.correoTienda}?subject=${asunto}&body=${encodeURIComponent(mensaje)}`;
-
-  document.getElementById("btn-ir-wa").href = waUrl;
-  document.getElementById("btn-ir-correo").href = mailUrl;
-
-  document.getElementById("form-compra").hidden = true;
-  document.getElementById("post-pedido").hidden = false;
-
-  window.open(waUrl, "_blank", "noopener");
+    formCompra.hidden = true;
+    compraConfirmacion.hidden = false;
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
 });
 
-await sembrarSiVacio();
-onSnapshot(perfumesCol, (snap) => {
-  perfumes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  renderCatalogo();
-});
+onSnapshot(
+  collection(db, "perfumes"),
+  (snap) => {
+    perfumes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    renderCatalogo();
+  },
+  (err) => {
+    console.error("Error leyendo perfumes:", err);
+    if (gridEl) {
+      gridEl.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:#fca5a5;">No se pudo cargar el catálogo.</p>`;
+    }
+  }
+);

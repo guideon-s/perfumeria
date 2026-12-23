@@ -15,22 +15,22 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-box">
-        <div class="brand-badge">🌴</div>
+        <div class="brand-badge">✨</div>
         <div>
           <h1>CATÁLOGO DE PERFUMES</h1>
           <p>Entregas en Tijuana • Consulta notas e ingredientes o adquiere al instante</p>
         </div>
       </div>
+
       <div class="contact-links">
-        <a id="link-wa-general" href="#" target="_blank" rel="noopener">WhatsApp</a>
-        <a id="link-mail-general" href="#">Correo</a>
-        <a href="../admin.html">Admin</a>
+        <a href="https://wa.me/526634579244?text=Hola%2C%20%C2%BFa%C3%BAn%20siguen%20disponibles%20los%20perfumes%3F%20%C2%BFCu%C3%A1les%20son%20los%20d%C3%ADas%2C%20hora%20que%20puedes%20entregar%20y%20en%20d%C3%B3nde%20podr%C3%ADas%3F" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=ederm7817@gmail.com&su=Consulta%20de%20perfumes&body=Hola%2C%20%C2%BFa%C3%BAn%20siguen%20disponibles%20los%20perfumes%3F%20%C2%BFCu%C3%A1les%20son%20los%20d%C3%ADas%2C%20hora%20que%20puedes%20entregar%20y%20en%20d%C3%B3nde%20podr%C3%ADas%3F" target="_blank" rel="noopener">Gmail</a>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <section class="filtros-panel">
+    <section class="filtros-panel" aria-label="Filtros del catálogo">
       <div class="filtros-grupo" id="filtros-categoria">
         <button class="filtro-btn activo" data-cat="todos" type="button">Todos</button>
         <button class="filtro-btn" data-cat="dulces" type="button">Dulces</button>
@@ -43,50 +43,51 @@
       <button class="filtro-btn" id="filtro-disponibles" type="button">Solo disponibles</button>
     </section>
 
-    <section class="grid-productos" id="grid-perfumes"></section>
+    <section class="grid-productos" id="catalogo-grid" aria-live="polite"></section>
   </main>
 
   <!-- Modal: Ver información -->
   <div class="modal-backdrop" id="modal-info" aria-hidden="true">
-    <div class="modal-card">
-      <button class="modal-close" type="button" data-close="modal-info">✕</button>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="info-titulo">
+      <button class="modal-close" id="cerrar-info" type="button" aria-label="Cerrar">✕</button>
       <img id="info-img" src="" alt="" class="modal-img" />
       <div class="modal-head">
-        <h2 id="info-nombre"></h2>
+        <h3 id="info-titulo"></h3>
         <span class="precio-pill" id="info-precio"></span>
       </div>
       <ul class="ficha-lista">
-        <li><strong>De qué está hecho / notas:</strong> <span id="info-aroma"></span></li>
-        <li><strong>Temporada:</strong> <span id="info-temporada"></span></li>
+        <li><strong>De qué está hecho:</strong> <span id="info-aroma"></span></li>
+        <li><strong>Temporada ideal:</strong> <span id="info-temporada"></span></li>
         <li><strong>Ocasión:</strong> <span id="info-ocasion"></span></li>
         <li><strong>Estilo:</strong> <span id="info-estilo"></span></li>
+        <li><strong>Disponibilidad:</strong> <span id="info-estado"></span></li>
       </ul>
-      <button class="btn btn-comprar btn-full" id="btn-info-comprar" type="button">Adquirir producto</button>
+      <button class="btn btn-comprar btn-full" id="info-comprar-btn" type="button">Adquirir producto</button>
     </div>
   </div>
 
   <!-- Modal: Adquirir producto -->
   <div class="modal-backdrop" id="modal-compra" aria-hidden="true">
-    <div class="modal-card">
-      <button class="modal-close" type="button" data-close="modal-compra">✕</button>
-      <h2>Adquirir producto</h2>
-      <p class="producto-meta" id="compra-resumen"></p>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="compra-titulo">
+      <button class="modal-close" id="cerrar-compra" type="button" aria-label="Cerrar">✕</button>
+      <h3 id="compra-titulo">Adquirir perfume</h3>
+      <p class="producto-meta" id="compra-sub"></p>
 
       <form id="form-compra" class="form-compra">
-        <label for="cliente-nombre">Nombre</label>
-        <input id="cliente-nombre" type="text" placeholder="Tu nombre" required />
+        <label for="cliente-nombre">Tu nombre</label>
+        <input id="cliente-nombre" name="nombre" type="text" required placeholder="Ej. Juan" />
 
-        <label for="cliente-telefono">Número de teléfono</label>
-        <input id="cliente-telefono" type="tel" placeholder="Ej. 664 123 4567" required />
+        <label for="cliente-telefono">Tu teléfono / WhatsApp</label>
+        <input id="cliente-telefono" name="telefono" type="tel" required placeholder="Ej. 6646990385" />
 
-        <button class="btn btn-comprar btn-full" type="submit">Confirmar y ir a WhatsApp</button>
+        <button class="btn btn-comprar" type="submit">Confirmar pedido</button>
       </form>
 
-      <div class="post-pedido" id="post-pedido" hidden>
-        <p class="ok-msg">¡Pedido registrado! Si no se abrió solo, toca aquí:</p>
+      <div id="compra-confirmacion" class="post-pedido" hidden>
+        <p class="ok-msg">¡Pedido registrado! Ya quedó guardado para revisión.</p>
         <div class="post-acciones">
-          <a id="btn-ir-wa" class="btn btn-wa" href="#" target="_blank" rel="noopener">Abrir WhatsApp</a>
-          <a id="btn-ir-correo" class="btn btn-info" href="#">Enviar por Correo</a>
+          <a id="btn-wa-pedido" class="btn btn-wa" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
+          <a id="btn-mail-pedido" class="btn btn-info" target="_blank" rel="noopener">Enviar por Gmail</a>
         </div>
       </div>
     </div>

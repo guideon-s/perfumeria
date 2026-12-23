@@ -9,22 +9,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css" />
   <style>
-    .admin-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
-    @media (min-width: 900px) { .admin-grid { grid-template-columns: 1.15fr 0.85fr; } }
+    .admin-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 900px) { .admin-grid { grid-template-columns: 1.15fr 0.85fr; gap: 20px; } }
     .panel-box {
       background: rgba(16, 19, 28, 0.92);
       border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 16px;
-      margin-bottom: 16px;
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
     }
-    .panel-box h2 { color: var(--gold); margin-bottom: 12px; font-size: 1.05rem; }
+    .panel-box h2 { color: var(--gold); margin-bottom: 10px; font-size: 0.95rem; }
     .pedidos-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
     .pedidos-header h2 { margin-bottom: 0; }
     .btn-trash-all,
@@ -33,9 +33,9 @@
       color: #fca5a5;
       border: 1px solid rgba(220, 38, 38, 0.45);
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 5px 9px;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       line-height: 1;
     }
     .btn-trash-all:hover,
@@ -48,31 +48,32 @@
       color: #86efac;
       border: 1px solid rgba(34, 197, 94, 0.45);
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 5px 8px;
       cursor: pointer;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 600;
     }
     .btn-restore:hover {
       background: #16a34a;
       color: #fff;
     }
-    .form-admin { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .form-admin { display: grid; grid-template-columns: 1fr; gap: 8px; }
     @media (min-width: 640px) { .form-admin .dos-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } }
     .form-admin input, .form-admin textarea {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: #0d0f15;
       color: #fff;
-      font-size: 0.9rem;
+      font-size: 0.84rem;
     }
-    .cats-check { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.84rem; color: var(--muted); }
+    .cats-check { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 0.78rem; color: var(--muted); align-items: center; }
     .fila-stock {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 10px 12px; border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 8px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 10px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 7px;
+      font-size: 0.85rem;
     }
     .acciones-admin { display: flex; flex-wrap: wrap; gap: 6px; }
     .btn-danger { background: #dc2626; color: #fff; }
@@ -80,31 +81,40 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
-      padding: 10px 12px; border-radius: 10px;
+      gap: 8px;
+      padding: 9px 10px; border-radius: 10px;
       background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 8px; font-size: 0.9rem;
+      margin-bottom: 7px; font-size: 0.82rem;
     }
     .fila-pedido strong { color: var(--gold); }
     .tabs-papelera {
       display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
     .tab-btn {
-      padding: 6px 12px;
+      padding: 5px 10px;
       border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.05);
       color: #e5e7eb;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 600;
     }
     .tab-btn.activo {
       background: var(--gold);
       color: #111827;
       border-color: var(--gold);
+    }
+
+    @media (max-width: 768px) {
+      .topbar .brand-box h1 { font-size: 0.98rem; }
+      .topbar .brand-box p { font-size: 0.74rem; line-height: 1.25; }
+      .topbar .brand-badge { width: 38px; height: 38px; font-size: 1rem; }
+      .panel-box .btn { padding: 6px 9px; font-size: 0.75rem; }
+      .fila-stock .acciones-admin { width: 100%; display: grid; grid-template-columns: 1.3fr 0.85fr 0.85fr; gap: 5px; }
+      .fila-stock .acciones-admin .btn { padding: 6px 4px; font-size: 0.72rem; text-align: center; }
     }
   </style>
 </head>
@@ -119,9 +129,6 @@
           <h1>PANEL ADMIN — PERFUMES</h1>
           <p>Agrega, edita, quita perfumes, revisa pedidos y recupera datos borrados</p>
         </div>
-      </div>
-      <div class="contact-links">
-        <a href="./pc/index.html">Ver catálogo</a>
       </div>
     </div>
   </header>
