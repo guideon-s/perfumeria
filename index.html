@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perfumes — Cargando</title>
+  <script>
+    (function () {
+      const esMovil =
+        window.innerWidth <= 820 ||
+        /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent);
+      window.location.replace(esMovil ? "./movil/index.html" : "./pc/index.html");
+    })();
+  </script>
+</head>
+<body>
+  <p>Cargando catálogo...</p>
+</body>
+</html>

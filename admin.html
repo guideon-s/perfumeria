@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Perfumes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <style>
+    .admin-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 900px) { .admin-grid { grid-template-columns: 1.15fr 0.85fr; } }
+    .panel-box {
+      background: rgba(16, 19, 28, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel-box h2 { color: var(--gold); margin-bottom: 12px; font-size: 1.05rem; }
+    .pedidos-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .pedidos-header h2 { margin-bottom: 0; }
+    .btn-trash-all,
+    .btn-trash-one {
+      background: rgba(220, 38, 38, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(220, 38, 38, 0.45);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+    .btn-trash-all:hover,
+    .btn-trash-one:hover {
+      background: #dc2626;
+      color: #fff;
+    }
+    .btn-restore {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .btn-restore:hover {
+      background: #16a34a;
+      color: #fff;
+    }
+    .form-admin { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .form-admin .dos-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } }
+    .form-admin input, .form-admin textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #0d0f15;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+    .cats-check { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.84rem; color: var(--muted); }
+    .fila-stock {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 8px;
+    }
+    .acciones-admin { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .fila-pedido {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 8px; font-size: 0.9rem;
+    }
+    .fila-pedido strong { color: var(--gold); }
+    .tabs-papelera {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e5e7eb;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .tab-btn.activo {
+      background: var(--gold);
+      color: #111827;
+      border-color: var(--gold);
+    }
+  </style>
+</head>
+<body class="vista-pc">
+  <div class="bg-overlay"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-box">
+        <div class="brand-badge">🛠️</div>
+        <div>
+          <h1>PANEL ADMIN — PERFUMES</h1>
+          <p>Agrega, edita, quita perfumes, revisa pedidos y recupera datos borrados</p>
+        </div>
+      </div>
+      <div class="contact-links">
+        <a href="./pc/index.html">Ver catálogo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="admin-grid">
+      <div>
+        <section class="panel-box">
+          <h2 id="titulo-form-perfume">Agregar perfume</h2>
+          <form id="form-perfume" class="form-admin">
+            <input type="hidden" id="perfume-edit-id" />
+            <div class="dos-col">
+              <input id="perfume-nombre" type="text" placeholder="Nombre del perfume" required />
+              <input id="perfume-precio" type="number" min="0" placeholder="Precio MXN (0 = Consultar precio)" required />
+            </div>
+            <input id="perfume-img" type="url" placeholder="URL de la foto (https://...)" required />
+            <textarea id="perfume-aroma" rows="2" placeholder="De qué está hecho / notas (ej. coco, vainilla, cedro)" required></textarea>
+            <div class="dos-col">
+              <input id="perfume-temporada" type="text" placeholder="Temporada (ej. Verano / Noches)" />
+              <input id="perfume-ocasion" type="text" placeholder="Ocasión (ej. Citas / Diario)" />
+            </div>
+            <input id="perfume-estilo" type="text" placeholder="Estilo (ej. Dulce, fresco, elegante)" />
+            <div class="cats-check" id="cats-check">
+              <label><input type="checkbox" value="dulces" /> Dulces</label>
+              <label><input type="checkbox" value="frescos" /> Frescos</label>
+              <label><input type="checkbox" value="amaderados" /> Amaderados</label>
+              <label><input type="checkbox" value="hombre" /> Hombre</label>
+              <label><input type="checkbox" value="mujer" /> Mujer</label>
+              <label><input type="checkbox" value="unisex" /> Unisex</label>
+            </div>
+            <label class="cats-check">
+              <input type="checkbox" id="perfume-disponible" checked /> Disponible para adquirir
+            </label>
+            <div class="acciones-admin">
+              <button class="btn btn-comprar" type="submit" id="btn-guardar-perfume">Guardar perfume</button>
+              <button class="btn btn-info" type="button" id="btn-cancelar-edicion" hidden>Cancelar edición</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel-box">
+          <h2>Catálogo actual</h2>
+          <div id="lista-stock"></div>
+        </section>
+      </div>
+
+      <div>
+        <section class="panel-box">
+          <div class="pedidos-header">
+            <h2>Pedidos de clientes</h2>
+            <button id="borrar-todos-pedidos" class="btn-trash-all" type="button" title="Mover todos los pedidos a papelera">🗑️</button>
+          </div>
+          <div id="lista-pedidos"></div>
+        </section>
+
+        <section class="panel-box">
+          <div class="pedidos-header">
+            <h2>Datos borrados (Papelera)</h2>
+            <button id="vaciar-papelera" class="btn-trash-all" type="button" title="Vaciar papelera definitivamente">Vaciar</button>
+          </div>
+          <div class="tabs-papelera">
+            <button class="tab-btn activo" type="button" data-tab="perfume">Perfumes</button>
+            <button class="tab-btn" type="button" data-tab="pedido">Personas / Pedidos</button>
+          </div>
+          <div id="lista-papelera"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./js/admin.js"></script>
+</body>
+</html>

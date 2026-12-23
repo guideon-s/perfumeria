@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perfumes — Catálogo Móvil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body class="vista-movil">
+  <div class="bg-overlay"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-box">
+        <div class="brand-badge">🌴</div>
+        <div>
+          <h1>CATÁLOGO PERFUMES</h1>
+          <p>Entregas en Tijuana • Toca para ver info o adquirir</p>
+        </div>
+      </div>
+      <div class="contact-links">
+        <a id="link-wa-general" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <a id="link-mail-general" href="#">Correo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="filtros-panel">
+      <div class="filtros-grupo" id="filtros-categoria">
+        <button class="filtro-btn activo" data-cat="todos" type="button">Todos</button>
+        <button class="filtro-btn" data-cat="dulces" type="button">Dulces</button>
+        <button class="filtro-btn" data-cat="frescos" type="button">Frescos</button>
+        <button class="filtro-btn" data-cat="amaderados" type="button">Amaderados</button>
+        <button class="filtro-btn" data-cat="hombre" type="button">Hombre</button>
+        <button class="filtro-btn" data-cat="mujer" type="button">Mujer</button>
+        <button class="filtro-btn" data-cat="unisex" type="button">Unisex</button>
+      </div>
+      <button class="filtro-btn" id="filtro-disponibles" type="button">Solo disponibles</button>
+    </section>
+
+    <section class="grid-productos" id="grid-perfumes"></section>
+  </main>
+
+  <!-- Modal: Ver información -->
+  <div class="modal-backdrop" id="modal-info" aria-hidden="true">
+    <div class="modal-card">
+      <button class="modal-close" type="button" data-close="modal-info">✕</button>
+      <img id="info-img" src="" alt="" class="modal-img" />
+      <div class="modal-head">
+        <h2 id="info-nombre"></h2>
+        <span class="precio-pill" id="info-precio"></span>
+      </div>
+      <ul class="ficha-lista">
+        <li><strong>De qué está hecho / notas:</strong> <span id="info-aroma"></span></li>
+        <li><strong>Temporada:</strong> <span id="info-temporada"></span></li>
+        <li><strong>Ocasión:</strong> <span id="info-ocasion"></span></li>
+        <li><strong>Estilo:</strong> <span id="info-estilo"></span></li>
+      </ul>
+      <button class="btn btn-comprar btn-full" id="btn-info-comprar" type="button">Adquirir producto</button>
+    </div>
+  </div>
+
+  <!-- Modal: Adquirir producto -->
+  <div class="modal-backdrop" id="modal-compra" aria-hidden="true">
+    <div class="modal-card">
+      <button class="modal-close" type="button" data-close="modal-compra">✕</button>
+      <h2>Adquirir producto</h2>
+      <p class="producto-meta" id="compra-resumen"></p>
+
+      <form id="form-compra" class="form-compra">
+        <label for="cliente-nombre">Nombre</label>
+        <input id="cliente-nombre" type="text" placeholder="Tu nombre" required />
+
+        <label for="cliente-telefono">Número de teléfono</label>
+        <input id="cliente-telefono" type="tel" placeholder="Ej. 664 123 4567" required />
+
+        <button class="btn btn-comprar btn-full" type="submit">Confirmar y ir a WhatsApp</button>
+      </form>
+
+      <div class="post-pedido" id="post-pedido" hidden>
+        <p class="ok-msg">¡Pedido registrado! Si no se abrió solo, toca aquí:</p>
+        <div class="post-acciones">
+          <a id="btn-ir-wa" class="btn btn-wa" href="#" target="_blank" rel="noopener">Abrir WhatsApp</a>
+          <a id="btn-ir-correo" class="btn btn-info" href="#">Enviar por Correo</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="../js/catalogo.js"></script>
+</body>
+</html>
