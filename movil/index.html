@@ -2,12 +2,41 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Perfumes — Catálogo Móvil</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/styles.css" />
+  <style>
+    html,
+    body.vista-movil {
+      background-color: #0b0d14;
+      background-image: none;
+      background-attachment: scroll;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body.vista-movil .bg-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(14, 12, 24, 0.55) 0%, rgba(9, 11, 18, 0.82) 100%),
+        url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_-1-2mU7qVSeBQ0u-7Ebv1LblXxm1-yhbXzySjN8AadIktVyT4l2QGoOx&s=10") center center / cover no-repeat;
+    }
+
+    body.vista-movil .topbar,
+    body.vista-movil main.container,
+    body.vista-movil .modal-backdrop {
+      position: relative;
+      z-index: 2;
+    }
+  </style>
 </head>
 <body class="vista-movil">
   <div class="bg-overlay"></div>

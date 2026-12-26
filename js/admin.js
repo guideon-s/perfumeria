@@ -17,6 +17,9 @@ const tituloForm = document.getElementById("titulo-form-perfume");
 const editIdInput = document.getElementById("perfume-edit-id");
 const btnCancelarEdicion = document.getElementById("btn-cancelar-edicion");
 const listaStockEl = document.getElementById("lista-stock");
+const contadorStockEl = document.getElementById("contador-stock");
+const buscarStockInput = document.getElementById("buscar-stock");
+const limpiarBuscarStockBtn = document.getElementById("limpiar-buscar-stock");
 const listaPedidosEl = document.getElementById("lista-pedidos");
 const borrarTodosPedidosBtn = document.getElementById("borrar-todos-pedidos");
 const listaPapeleraEl = document.getElementById("lista-papelera");
@@ -24,7 +27,9 @@ const vaciarPapeleraBtn = document.getElementById("vaciar-papelera");
 const tabsPapelera = document.querySelectorAll(".tab-btn");
 
 let tabActual = "perfume";
+let docsStockCache = [];
 let docsPapeleraCache = [];
+let filtroStockTexto = "";
 
 function slugify(texto) {
   return texto
@@ -33,6 +38,14 @@ function slugify(texto) {
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
+}
+
+function normalizarBusqueda(texto) {
+  return String(texto || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
 }
 
 function limpiarFormulario() {
@@ -44,14 +57,34 @@ function limpiarFormulario() {
 
 btnCancelarEdicion?.addEventListener("click", limpiarFormulario);
 
-function renderStock(docs) {
+function renderStock() {
   if (!listaStockEl) return;
-  if (!docs.length) {
-    listaStockEl.innerHTML = "<p>No hay perfumes en el catálogo.</p>";
+
+  const q = normalizarBusqueda(filtroStockTexto);
+  const filtrados = q
+    ? docsStockCache.filter((d) => {
+        const p = d.data();
+        const estado = p.disponible ? "disponible" : "agotado";
+        const cats = Array.isArray(p.categorias) ? p.categorias.join(" ") : "";
+        const texto = normalizarBusqueda(`${p.nombre ?? d.id} ${estado} ${cats} ${p.estilo ?? ""}`);
+        return texto.includes(q);
+      })
+    : docsStockCache;
+
+  if (contadorStockEl) {
+    contadorStockEl.textContent = q
+      ? `${filtrados.length} / ${docsStockCache.length}`
+      : `${docsStockCache.length}`;
+  }
+
+  if (!filtrados.length) {
+    listaStockEl.innerHTML = q
+      ? `<p>No hay perfumes que coincidan con "${filtroStockTexto}".</p>`
+      : "<p>No hay perfumes en el catálogo.</p>";
     return;
   }
 
-  listaStockEl.innerHTML = docs
+  listaStockEl.innerHTML = filtrados
     .map((d) => {
       const p = d.data();
       return `
@@ -74,6 +107,20 @@ function renderStock(docs) {
     })
     .join("");
 }
+
+buscarStockInput?.addEventListener("input", (e) => {
+  filtroStockTexto = e.target.value;
+  if (limpiarBuscarStockBtn) limpiarBuscarStockBtn.hidden = !filtroStockTexto.trim();
+  renderStock();
+});
+
+limpiarBuscarStockBtn?.addEventListener("click", () => {
+  filtroStockTexto = "";
+  if (buscarStockInput) buscarStockInput.value = "";
+  limpiarBuscarStockBtn.hidden = true;
+  renderStock();
+  buscarStockInput?.focus();
+});
 
 function renderPedidos(docs) {
   if (!listaPedidosEl) return;
@@ -291,7 +338,10 @@ vaciarPapeleraBtn?.addEventListener("click", async () => {
 });
 
 // Listeners en tiempo real
-onSnapshot(collection(db, "perfumes"), (snap) => renderStock(snap.docs));
+onSnapshot(collection(db, "perfumes"), (snap) => {
+  docsStockCache = snap.docs;
+  renderStock();
+});
 
 const qPedidos = query(collection(db, "pedidos_perfumes"), orderBy("creadoEn", "desc"));
 onSnapshot(

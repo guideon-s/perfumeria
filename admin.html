@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Perfumes</title>
+  <link rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -19,6 +20,46 @@
       margin-bottom: 12px;
     }
     .panel-box h2 { color: var(--gold); margin-bottom: 10px; font-size: 0.95rem; }
+    .catalogo-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .catalogo-header h2 { margin-bottom: 0; }
+    .contador-stock { font-size: 0.78rem; color: var(--muted); }
+    .buscador-stock {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #0d0f15;
+      margin-bottom: 10px;
+    }
+    .buscador-stock span { font-size: 0.85rem; opacity: 0.8; line-height: 1; }
+    .buscador-stock input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #fff;
+      font-size: 0.84rem;
+      outline: none;
+    }
+    .btn-limpiar-busqueda {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e5e7eb;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .btn-limpiar-busqueda:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
     .pedidos-header {
       display: flex;
       align-items: center;
@@ -170,7 +211,20 @@
         </section>
 
         <section class="panel-box">
-          <h2>Catálogo actual</h2>
+          <div class="catalogo-header">
+            <h2>Catálogo actual</h2>
+            <span id="contador-stock" class="contador-stock">0</span>
+          </div>
+          <div class="buscador-stock">
+            <span aria-hidden="true">🔍</span>
+            <input
+              id="buscar-stock"
+              type="search"
+              placeholder="Buscar perfume, categoría o estado (ej. Hawas, agotado)..."
+              autocomplete="off"
+            />
+            <button id="limpiar-buscar-stock" class="btn-limpiar-busqueda" type="button" hidden>✕</button>
+          </div>
           <div id="lista-stock"></div>
         </section>
       </div>

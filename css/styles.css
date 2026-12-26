@@ -460,10 +460,28 @@ body.vista-pc .grid-productos {
   gap: 8px;
 }
 
-/* ===== ACOMODO DE BOTONES EN MÓVIL ===== */
+/* ===== ACOMODO Y FONDO SOLO EN MÓVIL ===== */
 @media (max-width: 768px) {
-  body:not(.vista-pc) {
+  body:not(.vista-pc),
+  body.vista-movil {
+    background-image: none;
     background-attachment: scroll;
+    background-color: #0c0e16;
+    min-height: 100dvh;
+  }
+
+  body:not(.vista-pc) .bg-overlay,
+  body.vista-movil .bg-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: -1;
+    background:
+      linear-gradient(180deg, rgba(14, 12, 24, 0.62) 0%, rgba(9, 11, 18, 0.88) 100%),
+      url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80") center center / cover no-repeat;
+    transform: translateZ(0);
+    will-change: transform;
   }
 
   body:not(.vista-pc) .topbar-inner {

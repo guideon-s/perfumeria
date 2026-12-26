@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Admin Perfumes — Móvil</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <style>
+    html,
+    body.vista-movil {
+      background-color: #0b0f18;
+      background-image: none;
+      background-attachment: scroll;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding-bottom: 86px;
+    }
+
+    /* Fondo fijo real en celular (cambia la ruta si tu imagen está en otra carpeta) */
+    body.vista-movil .bg-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(10, 14, 24, 0.72) 0%, rgba(10, 14, 24, 0.88) 100%),
+        url("../img/fondo-angeles.jpg") center center / cover no-repeat;
+      transform: translateZ(0);
+      will-change: transform;
+    }
+
+    body.vista-movil .topbar,
+    body.vista-movil main.container {
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar-movil .topbar-inner {
+      padding: 10px 12px;
+      gap: 10px;
+    }
+
+    .topbar-movil .brand-box h1 {
+      font-size: 0.94rem;
+      letter-spacing: 0.04em;
+    }
+
+    .topbar-movil .brand-box p {
+      font-size: 0.72rem;
+      line-height: 1.25;
+    }
+
+    .topbar-movil .brand-badge {
+      width: 36px;
+      height: 36px;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .panel-movil {
+      background: rgba(16, 19, 28, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .panel-header-movil {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .panel-header-movil h2 {
+      color: var(--gold);
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    .contador-movil {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .form-movil {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .form-movil input,
+    .form-movil textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #0d0f15;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+
+    .cats-movil {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .cats-movil label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 8px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .disp-check-movil {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: #fff;
+      padding: 4px 2px;
+    }
+
+    .buscador-movil {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #0d0f15;
+      margin-bottom: 10px;
+    }
+
+    .buscador-movil input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .btn-limpiar-movil {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .fila-movil {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 11px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      margin-bottom: 9px;
+      font-size: 0.85rem;
+    }
+
+    .fila-movil-acciones {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr 0.8fr;
+      gap: 6px;
+    }
+
+    .fila-movil-acciones .btn {
+      padding: 8px 6px;
+      font-size: 0.76rem;
+      text-align: center;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .btn-trash-all,
+    .btn-trash-one {
+      background: rgba(220, 38, 38, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(220, 38, 38, 0.45);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .btn-restore {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .tabs-papelera-movil {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tab-papelera-btn {
+      padding: 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-papelera-btn.activo {
+      background: var(--gold);
+      color: #111827;
+      border-color: var(--gold);
+    }
+
+    .bottom-nav-admin {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(12, 15, 23, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-admin-btn {
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .nav-admin-btn.activo {
+      background: rgba(245, 183, 0, 0.16);
+      color: var(--gold);
+    }
+
+    .toast-admin {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #16a34a;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+  </style>
+</head>
+<body class="vista-movil">
+  <div class="bg-overlay"></div>
+
+  <header class="topbar topbar-movil">
+    <div class="topbar-inner">
+      <div class="brand-box">
+        <div class="brand-badge">🛠️</div>
+        <div>
+          <h1>ADMIN MÓVIL</h1>
+          <p>Stock, buscador, pedidos y papelera</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast-admin" class="toast-admin" hidden></div>
+
+  <main class="container">
+    <!-- SECCIÓN 1: AGREGAR / EDITAR -->
+    <section class="panel-movil" data-seccion="form">
+      <div class="panel-header-movil">
+        <h2 id="titulo-form-perfume">Agregar perfume</h2>
+        <button class="btn btn-info" type="button" id="btn-cancelar-edicion" hidden>Cancelar</button>
+      </div>
+      <form id="form-perfume" class="form-movil">
+        <input type="hidden" id="perfume-edit-id" />
+        <input id="perfume-nombre" type="text" placeholder="Nombre del perfume" required />
+        <input id="perfume-precio" type="number" min="0" placeholder="Precio MXN (0 = Consultar precio)" required />
+        <input id="perfume-img" type="url" placeholder="URL de la foto (https://...)" required />
+        <textarea id="perfume-aroma" rows="2" placeholder="Notas / aroma (ej. vainilla, coco, cedro)" required></textarea>
+        <input id="perfume-temporada" type="text" placeholder="Temporada (ej. Verano / Noches)" />
+        <input id="perfume-ocasion" type="text" placeholder="Ocasión (ej. Citas / Diario)" />
+        <input id="perfume-estilo" type="text" placeholder="Estilo (ej. Dulce, fresco, elegante)" />
+
+        <div class="cats-movil" id="cats-check">
+          <label><input type="checkbox" value="dulces" /> Dulces</label>
+          <label><input type="checkbox" value="frescos" /> Frescos</label>
+          <label><input type="checkbox" value="amaderados" /> Madera</label>
+          <label><input type="checkbox" value="hombre" /> Hombre</label>
+          <label><input type="checkbox" value="mujer" /> Mujer</label>
+          <label><input type="checkbox" value="unisex" /> Unisex</label>
+        </div>
+
+        <label class="disp-check-movil">
+          <input type="checkbox" id="perfume-disponible" checked /> Disponible para adquirir
+        </label>
+
+        <button class="btn btn-comprar" type="submit" id="btn-guardar-perfume">Guardar perfume</button>
+      </form>
+    </section>
+
+    <!-- SECCIÓN 2: CATÁLOGO ACTUAL -->
+    <section class="panel-movil" data-seccion="catalogo" hidden>
+      <div class="panel-header-movil">
+        <h2>Catálogo actual</h2>
+        <span id="contador-stock" class="contador-movil">0</span>
+      </div>
+      <div class="buscador-movil">
+        <span aria-hidden="true">🔍</span>
+        <input
+          id="buscar-stock"
+          type="search"
+          placeholder="Buscar perfume, categoría o agotado..."
+          autocomplete="off"
+        />
+        <button id="limpiar-buscar-stock" class="btn-limpiar-movil" type="button" hidden>✕</button>
+      </div>
+      <div id="lista-stock"></div>
+    </section>
+
+    <!-- SECCIÓN 3: PEDIDOS -->
+    <section class="panel-movil" data-seccion="pedidos" hidden>
+      <div class="panel-header-movil">
+        <h2>Pedidos de clientes</h2>
+        <button id="borrar-todos-pedidos" class="btn-trash-all" type="button" title="Mover todos a papelera">🗑️ Todos</button>
+      </div>
+      <div id="lista-pedidos"></div>
+    </section>
+
+    <!-- SECCIÓN 4: PAPELERA -->
+    <section class="panel-movil" data-seccion="papelera" hidden>
+      <div class="panel-header-movil">
+        <h2>Papelera</h2>
+        <button id="vaciar-papelera" class="btn-trash-all" type="button">Vaciar</button>
+      </div>
+      <div class="tabs-papelera-movil">
+        <button class="tab-papelera-btn activo" type="button" data-tab="perfume">Perfumes</button>
+        <button class="tab-papelera-btn" type="button" data-tab="pedido">Pedidos</button>
+      </div>
+      <div id="lista-papelera"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav-admin" aria-label="Navegación admin móvil">
+    <button type="button" class="nav-admin-btn activo" data-ir="form">
+      <span>➕</span>
+      <span>Agregar</span>
+    </button>
+    <button type="button" class="nav-admin-btn" data-ir="catalogo">
+      <span>🧴</span>
+      <span>Catálogo</span>
+    </button>
+    <button type="button" class="nav-admin-btn" data-ir="pedidos">
+      <span>📦</span>
+      <span>Pedidos</span>
+    </button>
+    <button type="button" class="nav-admin-btn" data-ir="papelera">
+      <span>🗑️</span>
+      <span>Papelera</span>
+    </button>
+  </nav>
+
+  <script type="module" src="./js/admin.js"></script>
+</body>
+</html>
